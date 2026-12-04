@@ -13,5 +13,5 @@ Collected on 4 December 2026 in the AWS Academy lab account (`us-east-1`). Accou
 | 7 | [06_resilience_test_8_passed.png](06_resilience_test_8_passed.png) | `resilience_test.sh` on the instance: data kept after container restart and recreate; database stopped gives `503`/`500`, restarted gives `200` with data intact: **8 passed, 0 failed** | Persistence, failure and recovery |
 | 8 | [persistence_after_lab_restart_20261204T134159Z.txt](persistence_after_lab_restart_20261204T134159Z.txt) | Items created before the lab was ended are still returned after it restarted, at a new public IP | Persistence after restart |
 | 9 | [07_api_access_logs.png](07_api_access_logs.png) | gunicorn access logs (`docker compose logs api`), including the shutdown and restart | Logs |
-| 10 | `08_ec2_monitoring.png` (to add) | EC2 Monitoring tab: CloudWatch CPU, network and status checks | Monitoring |
-| 11 | `09_blocked_from_other_network.png` (to add) | Phone on mobile data cannot open the endpoint | Security |
+| 10 | [08_ec2_monitoring.png](08_ec2_monitoring.png) | EC2 Monitoring tab (CloudWatch, 1 day): CPU, network and CPU-credit metrics, with spikes at the image build and the lab restart | Monitoring |
+| 11 | [09_blocked_from_other_network.jpeg](09_blocked_from_other_network.jpeg) | Phone on mobile data (4G): `ERR_CONNECTION_TIMED_OUT` on port 8080, because the security group admits only the administrator's IP | Security |
