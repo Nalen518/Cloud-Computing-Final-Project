@@ -1,7 +1,3 @@
-#!/usr/bin/env bash
-# Calls every endpoint of the deployed API and checks the status codes.
-# Output is shown on screen and saved to evidence/ for the submission.
-#
 # Usage (Git Bash on your laptop, or the EC2 instance):
 #   export API_URL="http://<EC2 public IP>"     # or http://localhost when testing locally
 #   bash scripts/test_api.sh

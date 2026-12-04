@@ -1,7 +1,3 @@
-"""Unit tests for Item validation (no Flask or MySQL needed).
-Run from the repo root: python -m unittest discover -s tests
-The full API is tested end to end with scripts/test_api.sh against the running containers.
-"""
 import os
 import sys
 import unittest

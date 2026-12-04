@@ -1,10 +1,4 @@
-#!/usr/bin/env bash
-# Deploys the stock tracker on an EC2 instance (Amazon Linux 2023 or Ubuntu):
-# installs Docker and Compose, adds swap on small instances, builds the api image,
-# pushes it to ECR, and starts both services.
-# Needs AWS credentials that can push to the ECR repository items-api
-# (an instance role, or the lab session credentials in ~/.aws/credentials).
-#
+
 # Usage, in the repo folder on the instance:
 #   bash scripts/deploy_ec2.sh                 # API on port 80
 #   API_PORT=8080 bash scripts/deploy_ec2.sh   # API on port 8080

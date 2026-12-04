@@ -1,4 +1,3 @@
--- Runs once, when the MySQL data volume is first created.
 CREATE TABLE IF NOT EXISTS items (
   item_id       CHAR(36)     NOT NULL PRIMARY KEY,
   name          VARCHAR(100) NOT NULL,

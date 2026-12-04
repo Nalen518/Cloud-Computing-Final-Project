@@ -1,10 +1,3 @@
-#!/usr/bin/env bash
-# Persistence and failure/recovery test. Run on the EC2 instance, in the repo folder, after deploy_ec2.sh.
-#   1. Persistence: an item survives a container restart and a full down/up (containers recreated, volume kept).
-#   2. Failure/recovery: stopping the db makes /health return 503 and the API return 500;
-#      starting it again brings everything back with the data intact.
-# Output is shown on screen and saved to evidence/.
-#
 # Usage:
 #   bash scripts/resilience_test.sh                    # on EC2 (docker needs sudo)
 #   API_PORT=8080 bash scripts/resilience_test.sh      # on EC2 when the API uses port 8080
