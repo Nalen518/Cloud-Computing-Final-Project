@@ -139,15 +139,31 @@ Cost controls: stop the instance after each session (its public IP changes on re
 ### C. Repository layout
 
 ```
-README.md
-docker-compose.yml   the two services
-.env.example         settings template (.env is not committed)
-app/                 items-api: app.py, validation.py, Dockerfile, requirements.txt
-db/init.sql          creates the items table
-tests/               validation unit tests
-scripts/test_api.sh  end-to-end API test; saves output to evidence/
-docs/                design brief and architecture diagram
-evidence/            AWS screenshots and test outputs
+Cloud-Computing-Final-Project/
+├── README.md                    project overview, deployment and cleanup steps
+├── docker-compose.yml           the two services (api, db)
+├── .env.example                 settings template (.env is never committed)
+├── .gitignore
+├── app/                         items-api service
+│   ├── app.py                   Flask REST API (CRUD, /health, web page)
+│   ├── validation.py            input validation for Item
+│   ├── Dockerfile               image pushed to Amazon ECR
+│   ├── requirements.txt         Python dependencies
+│   └── static/
+│       └── index.html           folder-based stock directory web page
+├── db/
+│   └── init.sql                 creates the items table on first start
+├── scripts/
+│   ├── deploy_ec2.sh            installs Docker, builds and pushes the image, starts services
+│   ├── test_api.sh              end-to-end API test, saves output to evidence/
+│   └── resilience_test.sh       persistence and failure/recovery test (run on the instance)
+├── tests/
+│   └── test_validation.py       validation unit tests
+├── docs/
+│   ├── design-brief.md          design brief (report)
+│   └── architecture.drawio.png  as-built architecture diagram (editable in draw.io)
+└── evidence/                    AWS screenshots and test outputs
+    └── README.md                index of the evidence files
 ```
 
 ### D. AWS evidence checklist
