@@ -10,7 +10,7 @@ AWS Cloud Computing individual project. A small REST API that lets a small busin
 
 | Service | Image | Role |
 | --- | --- | --- |
-| `api` | Built from [`app/`](app/) (Python, Flask, gunicorn), pushed to Amazon ECR as `items-api` | REST API on port 80 |
+| `api` | Built from [`app/`](app/) (Python, Flask, gunicorn), pushed to Amazon ECR as `items-api` | REST API and web page (host port 8080 on AWS, 80 locally) |
 | `db` | Official `mysql:8.4` | Stores the `items` table in a Docker volume; not exposed outside the Docker network |
 
 Both run on one EC2 instance with Docker Compose ([`docker-compose.yml`](docker-compose.yml)).
@@ -69,30 +69,48 @@ docs/                design brief and architecture diagram
 evidence/            AWS screenshots and test outputs
 ```
 
-## Deployment plan (AWS)
+## Deployed on AWS (as built)
 
-Region `us-east-1`, AWS Academy lab account. Each step produces evidence for `evidence/`.
+| AWS service | Resource | Use |
+| --- | --- | --- |
+| Amazon EC2 | `MonolithicAppServer` (Ubuntu 20.04, `t2.micro`, LabVPC, Public Subnet1) | Runs both containers with Docker Compose |
+| Amazon ECR | Private repository `items-api` (AES-256 encryption) | Stores the `api` image (`items-api:latest`) |
+| VPC security group | The lab instance's group, plus one added rule: TCP 8080 from the administrator's IP | Admits API traffic only from the administrator |
+| EC2 Instance Connect | Browser SSH (port 22) | Administration, no key pair stored |
+| Amazon CloudWatch | EC2 **Monitoring** tab | CPU, network and status-check metrics |
+
+Endpoint: `http://<instance public IP>:8080` (the public IP changes each time the lab starts).
+
+**Why the deployment differs from the original plan.** The plan was a new `t3.small` instance with the `LabInstanceProfile` role and its own security group on port 80. The AWS Academy lab account used for this course denies `ec2:RunInstances` (in any VPC and for any instance type), `iam:PassRole` and `ec2:ModifyNetworkInterfaceAttribute`. The deployment therefore uses the lab's existing instance:
+
+| Planned | As built | Reason and trade-off |
+| --- | --- | --- |
+| New instance `items-api-host`, `t3.small` | Lab instance `MonolithicAppServer`, `t2.micro` (1 GB) | Launching instances is denied. The deploy script adds 2 GB of swap and MySQL runs with performance-schema off (both containers use about 240 MB) |
+| Port 80 | Port 8080 | The lab's own application already listens on 80 |
+| Own security group `items-api-sg` | One rule added to the lab's group: TCP 8080 from the administrator's IP | Attaching another group is denied. The lab's existing rules (HTTP 80, SSH 22) are left unchanged |
+| Instance role `LabInstanceProfile` for ECR | Lab session credentials in `~/.aws/credentials`, used only for the push and deleted afterwards | `iam:PassRole` is denied. The credentials are temporary (they expire with the lab session) and never enter Git |
+
+### Deployment steps
 
 1. **ECR:** create the private repository `items-api`.
-2. **Security group `items-api-sg`:** inbound HTTP 80 from your IP; SSH 22 from the EC2 Instance Connect range for `us-east-1` (`18.206.107.24/29`).
-3. **EC2:** launch `items-api-host` with Amazon Linux 2023, `t3.small`, a public IP, `items-api-sg`, IAM instance profile `LabInstanceProfile`, and an encrypted 8 GB gp3 volume.
-4. **Connect** with EC2 Instance Connect, then on the instance:
+2. **Security group:** on the instance's group, add an inbound rule: Custom TCP 8080 from **My IP**.
+3. **Connect** to the instance with EC2 Instance Connect.
+4. **Credentials (temporary):** paste the lab's **AWS Details > AWS CLI** block into `~/.aws/credentials`.
+5. **Deploy:**
 
    ```bash
-   sudo dnf install -y git
    git clone https://github.com/Nalen518/Cloud-Computing-Final-Project.git
    cd Cloud-Computing-Final-Project
-   bash scripts/deploy_ec2.sh
+   API_PORT=8080 bash scripts/deploy_ec2.sh
+   rm -rf ~/.aws          # remove the session credentials
    ```
 
-   The script installs Docker and Compose, creates `.env` with random passwords, builds the `api` image, pushes it to ECR, starts both services and checks `/health`.
-5. **Test** from your laptop (Git Bash):
+   The script installs Docker and Compose (with `dnf` or `apt`), adds swap on small instances, creates `.env` with random passwords, builds the `api` image, pushes it to ECR, starts both services and checks `/health`. On an instance with an IAM role, step 4 is not needed.
+6. **Test** from your laptop (Git Bash):
 
    ```bash
-   API_URL=http://<instance public IP> bash scripts/test_api.sh   # expects 11 passed, 0 failed
+   API_URL=http://<instance public IP>:8080 bash scripts/test_api.sh   # expects 11 passed, 0 failed
    ```
-
-6. **Verify** on the instance (see Verification below).
 
 ## Verification
 
@@ -100,34 +118,37 @@ Region `us-east-1`, AWS Academy lab account. Each step produces evidence for `ev
 | --- | --- | --- |
 | API (all CRUD routes and errors) | From the laptop: `API_URL=http://<public IP> bash scripts/test_api.sh` | `11 passed, 0 failed` |
 | Persistence after restart | On the instance: `bash scripts/resilience_test.sh` (restarts the containers, then removes and recreates them; the volume is kept) | The test item is still returned |
-| Persistence after EC2 reboot | Create an item on the web page, reboot the instance in the console, open the new public IP | The item is still listed (Docker starts on boot and both services use `restart: unless-stopped`) |
+| Persistence after instance stop and start | Create items on the web page, end the lab (the instance stops), start it again, open the new public IP | The items are still listed (Docker starts on boot and both services use `restart: unless-stopped`) |
 | Failure and recovery | Same script: stops the `db` container, then starts it again | `/health` returns `503` and the API `500` while the database is down; both return `200` after it starts |
-| Security | Open the page from another network (for example a phone on mobile data) | Connection times out: the security group allows port 80 only from the administrator's IP |
+| Security | Open the page from another network (for example a phone on mobile data) | Connection times out: the security group allows port 8080 only from the administrator's IP |
 
 Both scripts save their output to `evidence/`. Locally, run the resilience test with `DOCKER=docker bash scripts/resilience_test.sh`.
 
 ## Logs and monitoring
 
 - **Application logs:** gunicorn writes one access-log line per request; view them on the instance with `sudo docker compose logs --tail 50 api` (and `db` for MySQL).
-- **Instance metrics:** the EC2 console's **Monitoring** tab shows CloudWatch CPU, network and status-check metrics for `items-api-host`.
+- **Instance metrics:** the EC2 console's **Monitoring** tab shows CloudWatch CPU, network and status-check metrics for the instance.
 - **Health:** `GET /health` reports whether the database is reachable.
 
 ## Cleanup
 
-- **Between sessions:** stop the instance (EC2 > Instances > Stop). The EBS volume and the data are kept; the public IP changes on the next start, so update the security group if your own IP changed.
+- **Between sessions:** end the lab; the instance stops and the Docker volume and data are kept. On the next start the public IP changes, and the 8080 rule needs **My IP** again if your own address changed.
 - **After grading:**
-  1. Terminate `items-api-host` (this deletes its encrypted volume and the data).
+  1. On the instance: `cd ~/Cloud-Computing-Final-Project && sudo docker compose down -v` (removes the containers and the data volume), then `cd ~ && rm -rf Cloud-Computing-Final-Project`.
   2. Delete the ECR repository `items-api` (ECR > Repositories > Delete), including its images.
-  3. Delete the security group `items-api-sg`.
-  4. Check that no `.env`, keys or account IDs are in the Git repository or evidence screenshots.
+  3. Remove the 8080 rule from the instance's security group, and delete the unused groups `items-api-sg` and `items-api-sg-lab`.
+  4. Check that `~/.aws` no longer exists on the instance and that no `.env`, keys or account IDs are in the Git repository or evidence screenshots.
+  5. End the lab. The instance belongs to the lab and is not terminated by this project.
 
-Running cost is about $0.03 per hour (instance and public IP) plus about $0.64 per month for the stopped volume; see the cost estimate in the [design brief](docs/design-brief.md).
+## Evidence
+
+See [`evidence/README.md`](evidence/README.md) for the list of test outputs and screenshots.
 
 ## Status
 
 - [x] Use case and data entity
-- [x] API image, Docker Compose, tests (passing locally: 11/11 API checks)
+- [x] API image, Docker Compose, tests (11/11 API checks, 8/8 resilience checks)
 - [x] Design brief and architecture diagram (Track B)
-- [x] Deployment script and plan
-- [ ] Deployed to EC2 with the image in ECR
-- [ ] AWS evidence (API, persistence, failure/recovery, security, logs)
+- [x] Deployed on EC2 with the image in ECR
+- [x] AWS evidence: API tests, persistence, failure/recovery, logs, security group
+- [ ] Demo video

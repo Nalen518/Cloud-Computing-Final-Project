@@ -86,6 +86,19 @@ The system runs as two containers on a single EC2 instance in the default VPC. T
 - **Secrets.** Database passwords live in a `.env` file on the instance, which Git ignores; only `.env.example` is committed. AWS Secrets Manager is the production alternative.
 - **Containers.** The `api` container runs as a non-root user, and the instance's EBS volume is encrypted at launch.
 
+### 6.1 As built in the lab account
+
+The lab account denies `ec2:RunInstances`, `iam:PassRole` and `ec2:ModifyNetworkInterfaceAttribute`, so the planned instance, role and security group above could not be created. The same two containers and the same ECR image were deployed on the lab's existing instance instead:
+
+| Planned | As built | Effect on security and operation |
+| --- | --- | --- |
+| New instance `items-api-host` (`t3.small`, Amazon Linux 2023) in the default VPC | Lab instance `MonolithicAppServer` (`t2.micro`, Ubuntu 20.04) in LabVPC, Public Subnet1 | 1 GB of memory: the deploy script adds 2 GB of swap, and MySQL runs with performance-schema off |
+| API on port 80 | API on port 8080 | The lab's own application already uses port 80 |
+| Own security group `items-api-sg` | One rule added to the lab instance's group: TCP 8080 from the administrator's IP | The API is still reachable only from the administrator's IP. The lab's own rules (HTTP 80 and SSH 22) are outside this project's control |
+| Instance role `LabInstanceProfile` for ECR | Temporary lab session credentials, used only for the ECR push and deleted from the instance afterwards | No long-lived keys, but credentials briefly sit on disk; an instance role remains the preferred design |
+
+The deployment steps, endpoint and evidence are listed in the repository README.
+
 ## 7. Design decisions and trade-offs
 
 | Decision | Chosen | Advantages | Disadvantages and alternative |
@@ -139,11 +152,12 @@ evidence/            AWS screenshots and test outputs
 
 ### D. AWS evidence checklist
 
-- [ ] Console with the region visible
-- [ ] ECR repository `items-api` with the pushed image
-- [ ] Security group inbound rules
-- [ ] EC2 instance running, showing the instance type and `LabInstanceProfile`
-- [ ] `docker compose ps` on the instance showing both services running
-- [ ] `test_api.sh` output from the laptop: 11 passed, 0 failed
-- [ ] Web page opened at the instance address, listing items
-- [ ] Account ID hidden in every screenshot; no passwords visible
+- [x] ECR repository `items-api` with the pushed image
+- [x] Security group inbound rules
+- [x] EC2 instance running, showing the instance type, VPC and subnet (no IAM role; see 6.1)
+- [x] `docker compose ps` on the instance showing both services running
+- [x] `test_api.sh` output from the laptop: 11 passed, 0 failed
+- [x] Web page opened at the instance address, listing items
+- [x] Account ID hidden in every screenshot; no passwords visible
+
+The full list is in `evidence/README.md` in the repository.
