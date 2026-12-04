@@ -1,0 +1,69 @@
+API test run: 2026-12-04T08:23:35Z
+Host: http://54.87.217.52:8080
+
+== Connectivity: health check ==
+$ curl -X GET /health
+HTTP 200 (expected 200) PASS
+{"status":"ok","database":"ok"}
+
+== Create ==
+$ curl -X POST /items -d '{"name":"Rice 5kg","quantity":12,"unit":"bag","reorderLevel":3}'
+HTTP 201 (expected 201) PASS
+{"itemId":"985052b1-d8bf-454d-9c7f-80be60fbbaf6","name":"Rice 5kg","folder":"Unsorted","quantity":12,"unit":"bag","reorderLevel":3,"createdAt":"2026-12-04T08:23:40Z","updatedAt":"2026-12-04T08:23:40Z"}
+
+== List (low stock only) ==
+$ curl -X GET /items?lowStock=true
+HTTP 200 (expected 200) PASS
+[]
+
+== Web page ==
+$ curl -X GET /
+HTTP 200 (expected 200) PASS
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Tracker</title>
+<style>
+  :root {
+    --ink: #17201c; --muted: #5d6b65; --faint: #8a9690; --line: #e3e8e5; --bg: #f6f8f7; --card: #fff;
+    --side: #15231e
+
+== Read ==
+$ curl -X GET /items/985052b1-d8bf-454d-9c7f-80be60fbbaf6
+HTTP 200 (expected 200) PASS
+{"itemId":"985052b1-d8bf-454d-9c7f-80be60fbbaf6","name":"Rice 5kg","folder":"Unsorted","quantity":12,"unit":"bag","reorderLevel":3,"createdAt":"2026-12-04T08:23:40Z","updatedAt":"2026-12-04T08:23:40Z"}
+
+== Update ==
+$ curl -X PUT /items/985052b1-d8bf-454d-9c7f-80be60fbbaf6 -d '{"name":"Rice 5kg","quantity":2,"unit":"bag","reorderLevel":3}'
+HTTP 200 (expected 200) PASS
+{"itemId":"985052b1-d8bf-454d-9c7f-80be60fbbaf6","name":"Rice 5kg","folder":"Unsorted","quantity":2,"unit":"bag","reorderLevel":3,"createdAt":"2026-12-04T08:23:40Z","updatedAt":"2026-12-04T08:23:46Z"}
+
+== Update with unchanged values ==
+$ curl -X PUT /items/985052b1-d8bf-454d-9c7f-80be60fbbaf6 -d '{"name":"Rice 5kg","quantity":2,"unit":"bag","reorderLevel":3}'
+HTTP 200 (expected 200) PASS
+{"itemId":"985052b1-d8bf-454d-9c7f-80be60fbbaf6","name":"Rice 5kg","folder":"Unsorted","quantity":2,"unit":"bag","reorderLevel":3,"createdAt":"2026-12-04T08:23:40Z","updatedAt":"2026-12-04T08:23:47Z"}
+
+== Delete ==
+$ curl -X DELETE /items/985052b1-d8bf-454d-9c7f-80be60fbbaf6
+HTTP 204 (expected 204) PASS
+
+<no body>
+
+== Read after delete ==
+$ curl -X GET /items/985052b1-d8bf-454d-9c7f-80be60fbbaf6
+HTTP 404 (expected 404) PASS
+{"message":"item 985052b1-d8bf-454d-9c7f-80be60fbbaf6 not found"}
+
+== Validation: negative quantity ==
+$ curl -X POST /items -d '{"name":"Sugar","quantity":-1,"unit":"kg","reorderLevel":2}'
+HTTP 400 (expected 400) PASS
+{"message":"'quantity' is required and must be a whole number, 0 or more"}
+
+== Update unknown item ==
+$ curl -X PUT /items/does-not-exist -d '{"name":"Sugar","quantity":1,"unit":"kg","reorderLevel":2}'
+HTTP 404 (expected 404) PASS
+{"message":"item does-not-exist not found"}
+
+Result: 11 passed, 0 failed

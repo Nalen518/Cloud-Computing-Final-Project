@@ -1,0 +1,10 @@
+Persistence after full lab stop/start: 2026-12-04T13:42:00Z
+Items were created on 2026-12-04 at public IP 54.87.217.52; the lab was ended and restarted; new public IP 3.90.46.175.
+
+$ curl http://3.90.46.175:8080/health
+{"status":"ok","database":"ok"}
+
+
+$ curl http://3.90.46.175:8080/items
+[{"itemId":"8effc55b-8159-4e2b-a8f6-8e88c55f201d","name":"Apple","folder":"Kitchen","quantity":10,"unit":"Kg","reorderLevel":3,"createdAt":"2026-12-04T08:34:10Z","updatedAt":"2026-12-04T08:34:10Z"},{"itemId":"18b527bf-ba10-4559-ac57-a7d20654342f","name":"Coke","folder":"Drinks","quantity":20,"unit":"box","reorderLevel":4,"createdAt":"2026-12-04T08:34:57Z","updatedAt":"2026-12-04T08:34:57Z"},{"itemId":"2a4d4d4d-76ee-4a4c-a466-4eb9922babce","name":"Meat","folder":"Kitchen","quantity":50,"unit":"kg","reorderLevel":1,"createdAt":"2026-12-04T08:35:17Z","updatedAt":"2026-12-04T08:35:17Z"},{"itemId":"2a67ba2d-6dcb-46e5-a9a9-32888eae2ba8","name":"Milk","folder":"Drinks","quantity":1,"unit":"L","reorderLevel":3,"createdAt":"2026-12-04T08:38:07Z","updatedAt":"2026-12-04T08:38:07Z"}]
+
