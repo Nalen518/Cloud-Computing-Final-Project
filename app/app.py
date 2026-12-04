@@ -5,7 +5,7 @@
   PUT    /items/{itemId}  update an item   -> 200 / 400 / 404
   DELETE /items/{itemId}  delete an item   -> 204 / 404
   GET    /items           list items (?lowStock=true for low stock only) -> 200
-  GET    /health          liveness check   -> 200
+  GET    /health          API + database check -> 200 / 503
   GET    /                web page (static/index.html)
 """
 import os
@@ -73,7 +73,12 @@ def index():
 
 @app.get("/health")
 def health():
-    return jsonify(status="ok")
+    try:
+        with db() as conn:
+            conn.ping()
+    except pymysql.MySQLError:
+        return jsonify(status="error", database="unreachable"), 503
+    return jsonify(status="ok", database="ok")
 
 
 @app.post("/items")
