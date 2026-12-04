@@ -63,7 +63,7 @@ Four endpoints provide create, read, update and delete for `Item`. All use the `
 | Update | `PUT /items/{itemId}` | `name`, `quantity`, `unit`, `reorderLevel`, optional `folder` | `200` with the updated item | `400` invalid field; `404` unknown `itemId` |
 | Delete | `DELETE /items/{itemId}` | None | `204` no content | `404` unknown `itemId` |
 
-Three supporting routes are not counted among the four: `GET /items` lists items, and `GET /items?lowStock=true` lists only those at or below their reorder level using a single SQL `WHERE` clause; `GET /health` returns `200` for connectivity tests; and `GET /` serves the web page. The page follows the folder-based layout of established small-business inventory apps such as Sortly: a sidebar of folders, a summary bar, an item list and a detail panel with quick quantity adjustment. It is plain HTML and JavaScript served by the `api` container, so it adds no extra service, and it renders all user input as text to prevent script injection.
+Three supporting routes are not counted among the four: `GET /items` lists items, and `GET /items?lowStock=true` lists only those at or below their reorder level using a single SQL `WHERE` clause; `GET /health` returns `200` when the database is reachable and `503` when it is not; and `GET /` serves the web page. The page follows the folder-based layout of established small-business inventory apps such as Sortly: a sidebar of folders, a summary bar, an item list and a detail panel with quick quantity adjustment. It is plain HTML and JavaScript served by the `api` container, so it adds no extra service, and it renders all user input as text to prevent script injection.
 
 ## 6. Architecture, data flow and security
 

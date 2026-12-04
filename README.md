@@ -24,7 +24,7 @@ Both run on one EC2 instance with Docker Compose ([`docker-compose.yml`](docker-
 | Update | `PUT /items/{itemId}` | `200` | `400`, `404` |
 | Delete | `DELETE /items/{itemId}` | `204` | `404` |
 
-Also: `GET /items` lists items (`?lowStock=true` for those at or below their reorder level), `GET /health` returns `200` for connectivity checks, and `GET /` serves the web page. Full details are in the [design brief](docs/design-brief.md).
+Also: `GET /items` lists items (`?lowStock=true` for those at or below their reorder level), `GET /health` returns `200` when the API and database are up and `503` when the database is unreachable, and `GET /` serves the web page. Full details are in the [design brief](docs/design-brief.md).
 
 ## Web page
 
@@ -64,6 +64,7 @@ db/init.sql          creates the items table on first start
 tests/               validation unit tests
 scripts/deploy_ec2.sh  EC2 setup: Docker, image build and push to ECR, start services
 scripts/test_api.sh  end-to-end API test, saves output to evidence/
+scripts/resilience_test.sh  persistence and failure/recovery test (run on the instance)
 docs/                design brief and architecture diagram
 evidence/            AWS screenshots and test outputs
 ```
@@ -91,7 +92,36 @@ Region `us-east-1`, AWS Academy lab account. Each step produces evidence for `ev
    API_URL=http://<instance public IP> bash scripts/test_api.sh   # expects 11 passed, 0 failed
    ```
 
-6. **Cost control:** stop the instance after each session (about $0.03 per hour while running). After grading, terminate it and delete the ECR repository.
+6. **Verify** on the instance (see Verification below).
+
+## Verification
+
+| Test | How | Expected |
+| --- | --- | --- |
+| API (all CRUD routes and errors) | From the laptop: `API_URL=http://<public IP> bash scripts/test_api.sh` | `11 passed, 0 failed` |
+| Persistence after restart | On the instance: `bash scripts/resilience_test.sh` (restarts the containers, then removes and recreates them; the volume is kept) | The test item is still returned |
+| Persistence after EC2 reboot | Create an item on the web page, reboot the instance in the console, open the new public IP | The item is still listed (Docker starts on boot and both services use `restart: unless-stopped`) |
+| Failure and recovery | Same script: stops the `db` container, then starts it again | `/health` returns `503` and the API `500` while the database is down; both return `200` after it starts |
+| Security | Open the page from another network (for example a phone on mobile data) | Connection times out: the security group allows port 80 only from the administrator's IP |
+
+Both scripts save their output to `evidence/`. Locally, run the resilience test with `DOCKER=docker bash scripts/resilience_test.sh`.
+
+## Logs and monitoring
+
+- **Application logs:** gunicorn writes one access-log line per request; view them on the instance with `sudo docker compose logs --tail 50 api` (and `db` for MySQL).
+- **Instance metrics:** the EC2 console's **Monitoring** tab shows CloudWatch CPU, network and status-check metrics for `items-api-host`.
+- **Health:** `GET /health` reports whether the database is reachable.
+
+## Cleanup
+
+- **Between sessions:** stop the instance (EC2 > Instances > Stop). The EBS volume and the data are kept; the public IP changes on the next start, so update the security group if your own IP changed.
+- **After grading:**
+  1. Terminate `items-api-host` (this deletes its encrypted volume and the data).
+  2. Delete the ECR repository `items-api` (ECR > Repositories > Delete), including its images.
+  3. Delete the security group `items-api-sg`.
+  4. Check that no `.env`, keys or account IDs are in the Git repository or evidence screenshots.
+
+Running cost is about $0.03 per hour (instance and public IP) plus about $0.64 per month for the stopped volume; see the cost estimate in the [design brief](docs/design-brief.md).
 
 ## Status
 
@@ -100,4 +130,4 @@ Region `us-east-1`, AWS Academy lab account. Each step produces evidence for `ev
 - [x] Design brief and architecture diagram (Track B)
 - [x] Deployment script and plan
 - [ ] Deployed to EC2 with the image in ECR
-- [ ] AWS evidence
+- [ ] AWS evidence (API, persistence, failure/recovery, security, logs)
