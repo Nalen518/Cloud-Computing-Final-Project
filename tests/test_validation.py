@@ -3,7 +3,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "app"))
-from validation import validate_item  # noqa: E402
+from validation import validate_item
 
 VALID = {"name": "Rice 5kg", "quantity": 12, "unit": "bag", "reorderLevel": 3}
 

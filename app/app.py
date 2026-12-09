@@ -1,13 +1,3 @@
-"""items-api: Flask REST API for the Item entity, backed by MySQL.
-
-  POST   /items           create an item   -> 201 / 400
-  GET    /items/{itemId}  read one item    -> 200 / 404
-  PUT    /items/{itemId}  update an item   -> 200 / 400 / 404
-  DELETE /items/{itemId}  delete an item   -> 204 / 404
-  GET    /items           list items (?lowStock=true for low stock only) -> 200
-  GET    /health          API + database check -> 200 / 503
-  GET    /                web page (static/index.html)
-"""
 import os
 import uuid
 from datetime import datetime, timezone
@@ -23,7 +13,6 @@ app.json.sort_keys = False
 
 
 def db():
-    # FOUND_ROWS: UPDATE reports matched rows, so an unchanged PUT is not mistaken for a missing item.
     return pymysql.connect(
         host=os.environ.get("DB_HOST", "db"),
         user=os.environ["DB_USER"],
@@ -98,7 +87,6 @@ def create_item():
 
 @app.get("/items")
 def list_items():
-    # shortcut: no paging, capped at 500 rows; add paging if a business tracks more lines than that.
     sql = "SELECT * FROM items"
     if request.args.get("lowStock") == "true":
         sql += " WHERE quantity <= reorder_level"

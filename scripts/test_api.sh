@@ -1,6 +1,3 @@
-# Usage (Git Bash on your laptop, or the EC2 instance):
-#   export API_URL="http://<EC2 public IP>"     # or http://localhost when testing locally
-#   bash scripts/test_api.sh
 set -uo pipefail
 
 : "${API_URL:?set API_URL to the API address, e.g. http://203.0.113.10}"
@@ -11,7 +8,6 @@ OUT="evidence/curl_outputs_$(date -u +%Y%m%dT%H%M%SZ).txt"
 PASS=0
 FAIL=0
 
-# call <expected status> <method> <path> [json body]
 call() {
   local expected="$1" method="$2" path="$3" body="${4:-}"
   local args=(-s -o /tmp/body.$$ -w '%{http_code}' -X "$method" "$API_URL$path")

@@ -1,12 +1,7 @@
-
-# Usage, in the repo folder on the instance:
-#   bash scripts/deploy_ec2.sh                 # API on port 80
-#   API_PORT=8080 bash scripts/deploy_ec2.sh   # API on port 8080
 set -euo pipefail
 
 REGION="${AWS_REGION:-us-east-1}"
 REPO_NAME="items-api"
-# Port: from the environment, else from .env (written by deploy_ec2.sh), else 80.
 API_PORT="${API_PORT:-$(sed -n 's/^API_PORT=//p' .env 2>/dev/null)}"
 API_PORT="${API_PORT:-80}"
 
@@ -18,7 +13,6 @@ else
 fi
 sudo systemctl enable --now docker
 if ! sudo docker compose version >/dev/null 2>&1; then
-  # Amazon Linux's docker package has no Compose plugin, so install the official binary.
   sudo mkdir -p /usr/local/lib/docker/cli-plugins
   sudo curl -fsSL "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-$(uname -m)" \
     -o /usr/local/lib/docker/cli-plugins/docker-compose
@@ -28,7 +22,6 @@ sudo docker compose version
 
 echo "== 1b. Swap (instances with less than 2 GB of memory) =="
 if [ "$(free -m | awk '/Mem:/{print $2}')" -lt 1900 ] && ! sudo swapon --show | grep -q /swapfile; then
-  # MySQL plus the image build can exceed 1 GB; swap prevents out-of-memory kills.
   sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile >/dev/null && sudo swapon /swapfile
   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab >/dev/null
 fi
@@ -40,7 +33,6 @@ REGISTRY="$ACCOUNT.dkr.ecr.$REGION.amazonaws.com"
 IMAGE="$REGISTRY/$REPO_NAME:latest"
 if [ ! -f .env ]; then
   cp .env.example .env
-  # Random passwords, created on the instance only; .env is git-ignored.
   sed -i "s/^MYSQL_ROOT_PASSWORD=.*/MYSQL_ROOT_PASSWORD=$(python3 -c "import secrets; print(secrets.token_hex(16))")/" .env
   sed -i "s/^MYSQL_PASSWORD=.*/MYSQL_PASSWORD=$(python3 -c "import secrets; print(secrets.token_hex(16))")/" .env
   chmod 600 .env

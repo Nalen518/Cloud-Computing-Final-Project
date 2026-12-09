@@ -1,11 +1,6 @@
-# Usage:
-#   bash scripts/resilience_test.sh                    # on EC2 (docker needs sudo)
-#   API_PORT=8080 bash scripts/resilience_test.sh      # on EC2 when the API uses port 8080
-#   DOCKER=docker bash scripts/resilience_test.sh      # locally with Docker Desktop
 set -uo pipefail
 
 DOCKER="${DOCKER:-sudo docker}"
-# Port: from the environment, else from .env (written by deploy_ec2.sh), else 80.
 API_PORT="${API_PORT:-$(sed -n 's/^API_PORT=//p' .env 2>/dev/null)}"
 API_PORT="${API_PORT:-80}"
 API="http://localhost:$API_PORT"
@@ -14,7 +9,6 @@ OUT="evidence/resilience_$(date -u +%Y%m%dT%H%M%SZ).txt"
 PASS=0
 FAIL=0
 
-# check <expected status> <method> <path> [json body]
 check() {
   local expected="$1" method="$2" path="$3" body="${4:-}"
   local args=(-s -o /tmp/body.$$ -w '%{http_code}' -X "$method" "$API$path")

@@ -1,5 +1,3 @@
-# Two services: items-api (image built from ./app, pushed to ECR) and db (official MySQL image).
-# Secrets come from .env (copy .env.example; never commit .env).
 services:
   api:
     image: ${API_IMAGE:-items-api:local}
@@ -18,7 +16,6 @@ services:
 
   db:
     image: mysql:8.4
-    # Saves about 100 MB of memory, which matters on 1 GB lab instances.
     command: ["--performance-schema=OFF"]
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
@@ -28,7 +25,6 @@ services:
     volumes:
       - db-data:/var/lib/mysql
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
-    # No ports published: MySQL is reachable only from the api container on the compose network.
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 5s
