@@ -174,6 +174,6 @@ Cloud-Computing-Final-Project/
 - [x] `docker compose ps` on the instance showing both services running
 - [x] `test_api.sh` output from the laptop: 11 passed, 0 failed
 - [x] Web page opened at the instance address, listing items
-- [x] Account ID hidden in every screenshot; no passwords visible
+
 
 The full list is in `evidence/README.md` in the repository.
