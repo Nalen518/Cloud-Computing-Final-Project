@@ -25,7 +25,7 @@ Universitas Gadjah Mada (UGM)
 | **Git repository** (source code, commit history, dependency list, configuration) | [`app/`](app/), [`app/requirements.txt`](app/requirements.txt), [`docker-compose.yml`](docker-compose.yml), [`.env.example`](.env.example), [`scripts/`](scripts/) |
 | **README + architecture** (as-built diagram, AWS services, API endpoints, deployment and cleanup) | [Section 2](#2-architecture--aws-services), [API endpoints](#api-endpoints), [Section 4](#4-quickstart--reproducibility) |
 | **Testing evidence** (API responses, persistence, security, failure and recovery) | [Section 3](#3-verification--evidence-gallery), [`evidence/`](evidence/) |
-| **Demo video** (3–5 minutes: working app, AWS Console walkthrough, design and trade-offs) | Submitted with the assignment (3:38) |
+| **Demo video** (3–5 minutes: working app, AWS Console walkthrough, design and trade-offs) | https://youtu.be/B6YnoyO4WjQ |
 
 ---
 
