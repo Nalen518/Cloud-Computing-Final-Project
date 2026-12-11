@@ -255,15 +255,7 @@ Cloud-Computing-Final-Project/
 
 ---
 
-## 6. Author
-
-| Author | Work |
-| :--- | :--- |
-| **Nalen Raditya Sadewa** | Design brief, API and web page, Docker and ECR packaging, EC2 deployment, testing and evidence, demo video |
-
----
-
-## 7. License & Attribution
+## 6. License & Attribution
 
 - **Cloud platform:** Amazon Web Services, via the AWS Academy lab environment.
 - **Database image:** official [`mysql`](https://hub.docker.com/_/mysql) Docker image (MySQL 8.4).
