@@ -14,7 +14,7 @@ Universitas Gadjah Mada (UGM)
 | :--- | :--- |
 | **Source code** (GitHub) | https://github.com/Nalen518/Cloud-Computing-Final-Project |
 | **Design brief** (report) | [`docs/design-brief.md`](docs/design-brief.md) |
-| **As-built architecture diagram** | [`docs/architecture.drawio.png`](docs/architecture.drawio.png) (editable in draw.io) |
+| **As-built architecture diagram** | [`docs/architecture.drawio.png`](docs/architecture.drawio.png)|
 | **Testing evidence** | [`evidence/README.md`](evidence/README.md) (screenshots and test outputs) |
 | **Live endpoint** | `http://<instance public IP>:8080`, open only to the administrator's IP (the lab's public IP changes on every start) |
 
